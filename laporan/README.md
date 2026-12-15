@@ -4,8 +4,14 @@ Sumber laporan Typst untuk proyek **Sistem Absensi Real-Time**.
 
 ## Build
 
-Prasyarat: Typst 0.15+ dan paket lokal `laporan-unesa` versi `0.3.0`
-(`@local/laporan-unesa:0.3.0`).
+Prasyarat: Typst 0.15+ dan paket lokal `laporan-unesa` versi `0.4.0`
+(`@local/laporan-unesa:0.4.0`).
+
+## Perubahan 0.4.0
+
+- Logo sampul diskalakan ke `logo-width` (bawaan 4,8 cm).
+- Judul sampul tidak dijustify dan tanda hubung tidak memotong kata (mis. `REAL-TIME`).
+- Paragraf isi menjorok ke dalam (`indent`, bawaan 1,27 cm); daftar, tabel, gambar, caption, outline, kode, lampiran, dan daftar pustaka tidak menjorok.
 
 ```bash
 typst compile --root . laporan/laporan.typ laporan/LAPORAN_ADPL_KELOMPOK_4.pdf

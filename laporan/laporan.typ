@@ -1,4 +1,4 @@
-#import "@local/laporan-unesa:0.3.0": *
+#import "@local/laporan-unesa:0.4.0": *
 
 // ============================================================
 // Laporan Proyek Akhir ADPL - Kelompok 4
@@ -86,7 +86,7 @@
   matkul: "Analisis dan Desain Perangkat Lunak",
   judul: "PERANCANGAN SISTEM ABSENSI REAL-TIME",
   subjudul: "Berbasis QR Code Dinamis, Validasi Lokasi, dan Foto Langsung",
-  logo: image("../docs/other/Unesa.png", width: 3.1cm),
+  logo: image("../docs/other/Unesa.png"),
   anggota: (
     (nama: "Muhammad Riski", nim: "25091397078"),
     (nama: "Aby Putra Mahendra", nim: "25091397079"),
@@ -630,7 +630,7 @@ Untuk pengembangan selanjutnya disarankan beberapa hal berikut:
 
   *D. Menyusun ulang laporan*
 
-  + Pastikan paket lokal Typst `@local/laporan-unesa:0.3.0` terpasang.
+  + Pastikan paket lokal Typst `@local/laporan-unesa:0.4.0` terpasang.
   + Jalankan `typst compile laporan/laporan.typ laporan/LAPORAN_ADPL_KELOMPOK_4.pdf` dari akar proyek.
   + Diagram PlantUML dapat dirender ulang dengan `java -jar plantuml.jar -tsvg docs/diagrams/plantuml/*.puml`.
 ]
