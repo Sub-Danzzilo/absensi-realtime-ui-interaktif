@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
 import { TriangleAlert } from "lucide-react";
 import type { DataDasbor } from "@/types";
 import { PERTEMUAN_HARI_INI, namaMKPanjang } from "@/data/seed";
 import { S } from "@/constants/strings";
-import { perbaruiQR, tutupSesi } from "@/services/sesiService";
+import { tutupSesi } from "@/services/sesiService";
 import { getDasbor } from "@/services/absensiService";
 import { formatMMSS } from "@/lib/format";
 import { useDataBerubah } from "@/lib/useDataBerubah";
@@ -21,8 +21,6 @@ export default function D04SesiAktif() {
   const [sekarang, setSekarang] = useState(() => Date.now());
   const [dasbor, setDasbor] = useState<DataDasbor | null>(null);
   const [dialogTutup, setDialogTutup] = useState(false);
-  const [menutup, setMenutup] = useState(false);
-  const qrMasihProses = useRef(false);
 
   const muatDasbor = useCallback(async (idPertemuan: number) => {
     setDasbor(await getDasbor(idPertemuan));
@@ -48,32 +46,7 @@ export default function D04SesiAktif() {
     if (idPertemuan) void muatDasbor(idPertemuan);
   }, [idPertemuan, muatDasbor]);
 
-  const aktif = sesi?.status === "aktif";
-  const qrKedaluwarsa = aktif && qr && sekarang >= qr.kedaluwarsaPada;
-
-  // Perbarui token QR tiap QR_INTERVAL_DETIK.
-  useEffect(() => {
-    if (!aktif || !sesi || !qrKedaluwarsa || qrMasihProses.current) return;
-    qrMasihProses.current = true;
-    perbaruiQR(sesi.idSesi)
-      .then(() => muat())
-      .catch(() => undefined)
-      .finally(() => { qrMasihProses.current = false; });
-  }, [aktif, sesi, qrKedaluwarsa, muat]);
-
-  // Tutup sesi otomatis saat durasi habis.
-  const waktuHabis = aktif && sesi && sekarang >= sesi.waktuTutup;
-  useEffect(() => {
-    if (!waktuHabis || !sesi || menutup) return;
-    setMenutup(true);
-    tutupSesi(sesi.idSesi)
-      .then(() => {
-        tampilkanToast(S.sesiBerakhir, "warning");
-        return muat();
-      })
-      .finally(() => setMenutup(false));
-  }, [waktuHabis, sesi, menutup, muat]);
-
+  // Pembaruan token QR dan tutup otomatis ditangani PenjagaQR di App (berjalan di halaman/tab mana pun).
   if (!siap) {
     return <div className="grid min-h-[60vh] place-items-center text-sm text-neutral-600">Memuat sesi...</div>;
   }
@@ -126,6 +99,7 @@ export default function D04SesiAktif() {
           )}
         </div>
         <p className="mt-3 text-sm text-neutral-600">Pindai QR ini dari aplikasi mahasiswa. Kode berubah berkala.</p>
+        <p className="mt-1 text-xs font-medium text-success">QR aktif · berlaku sampai {formatMMSS(sisaDetikQR)} lagi</p>
       </div>
 
       <div className="flex flex-col gap-4">

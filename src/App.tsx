@@ -3,6 +3,7 @@ import MobileFrame from "@/components/layout/MobileFrame";
 import DesktopShell from "@/components/layout/DesktopShell";
 import Toast from "@/components/ui/Toast";
 import DevPanel from "@/components/DevPanel";
+import PenjagaQR from "@/components/PenjagaQR";
 import Landing from "@/pages/Landing";
 import M01Login from "@/pages/mobile/M01Login";
 import M02Beranda from "@/pages/mobile/M02Beranda";
@@ -65,6 +66,7 @@ export default function App() {
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       <Toast />
+      <PenjagaQR />
       <DevPanel />
     </>
   );
