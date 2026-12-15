@@ -1,0 +1,31 @@
+@startuml activity-sinkronisasi
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+title Activity Diagram - Sinkronisasi Data Presensi
+
+|Sistem Absensi|
+start
+:Menerima permintaan sinkronisasi;
+:Mengambil data presensi yang belum tersinkron;
+:Menyusun data sesuai format SIAKAD;
+:Mengirim data ke SIAKAD;
+
+|Sistem Akademik (SIAKAD)|
+:Menerima data presensi;
+:Memvalidasi data;
+if (Data valid?) then (ya)
+  :Menyimpan data presensi;
+  :Mengirim respon berhasil;
+  |Sistem Absensi|
+  :Menandai data sebagai tersinkron;
+  :Mencatat log sinkronisasi;
+  stop
+else (tidak)
+  :Mengirim respon gagal;
+  |Sistem Absensi|
+  :Mencatat kegagalan pada log;
+  :Menjadwalkan sinkronisasi ulang;
+  stop
+endif
+@enduml

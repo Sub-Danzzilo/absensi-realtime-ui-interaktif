@@ -1,0 +1,38 @@
+@startuml usecase
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam shadowing false
+skinparam packageStyle rectangle
+left to right direction
+title Use Case Diagram - Sistem Absensi Real-Time
+
+actor "Mahasiswa" as M
+actor "Dosen" as D
+actor "Sistem Akademik (SIAKAD)" as S <<System>>
+
+rectangle "Sistem Absensi Real-Time" {
+  usecase "Login Aplikasi" as UC1
+  usecase "Melakukan Absensi" as UC2
+  usecase "Validasi Lokasi (GPS)" as UC3
+  usecase "Scan Dynamic QR Code" as UC4
+  usecase "Ambil Live Photo" as UC5
+  usecase "Melihat Riwayat Kehadiran" as UC6
+  usecase "Membuka Sesi Absensi\n(Generate Dynamic QR)" as UC7
+  usecase "Memantau Dasbor Kehadiran" as UC8
+  usecase "Melihat Rekapitulasi Presensi" as UC9
+  usecase "Sinkronisasi Data Presensi" as UC10
+}
+
+M --> UC1
+M --> UC2
+M --> UC6
+D --> UC1
+D --> UC7
+D --> UC8
+D --> UC9
+UC2 ..> UC3 : <<include>>
+UC2 ..> UC4 : <<include>>
+UC2 ..> UC5 : <<include>>
+UC9 <.. UC10 : <<extend>>
+S --> UC10
+@enduml

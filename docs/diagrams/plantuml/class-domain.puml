@@ -1,0 +1,80 @@
+@startuml class-domain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide circle
+left to right direction
+title Class Diagram - Domain
+
+abstract class Pengguna {
+  - idPengguna : int
+  - username : String
+  - password : String
+  - nama : String
+  + login() : boolean
+  + logout() : void
+}
+
+class Mahasiswa {
+  - nim : String
+  + lihatRiwayat() : List<Absensi>
+}
+
+class Dosen {
+  - nidn : String
+  + bukaSesi() : SesiAbsensi
+  + tutupSesi() : void
+}
+
+class MataKuliah {
+  - kodeMK : String
+  - namaMK : String
+}
+
+class Pertemuan {
+  - idPertemuan : int
+  - pertemuanKe : int
+  - tanggal : Date
+  - jam : String
+  - ruang : String
+}
+
+class SesiAbsensi {
+  - idSesi : int
+  - durasiMenit : int
+  - radiusMeter : int
+  - waktuBuka : DateTime
+  - waktuTutup : DateTime
+  - status : String
+  + buka() : void
+  + tutup() : void
+  + isAktif() : boolean
+}
+
+class QRCode {
+  - token : String
+  - dibuatPada : DateTime
+  - kedaluwarsaPada : DateTime
+  + isValid() : boolean
+}
+
+class Absensi {
+  - idAbsensi : int
+  - waktu : DateTime
+  - latitude : double
+  - longitude : double
+  - foto : String
+  - status : String
+}
+
+Pengguna <|-- Mahasiswa
+Pengguna <|-- Dosen
+Dosen "1" -- "*" MataKuliah : mengampu >
+Mahasiswa "*" -- "*" MataKuliah : mengambil >
+MataKuliah "1" *-- "*" Pertemuan : memiliki >
+Pertemuan "1" -- "0..1" SesiAbsensi : memiliki >
+SesiAbsensi "1" *-- "*" QRCode : menghasilkan >
+SesiAbsensi "1" o-- "*" Absensi : menampung >
+Mahasiswa "1" -- "*" Absensi : melakukan >
+@enduml

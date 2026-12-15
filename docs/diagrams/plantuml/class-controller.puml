@@ -1,0 +1,72 @@
+@startuml class-controller
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide circle
+title Class Diagram - Controller dan Layanan
+
+class AuthController {
+  + login(username : String, password : String) : Pengguna
+  + buatSesiLogin(p : Pengguna) : void
+  + arahkanSesuaiPeran(p : Pengguna) : String
+}
+
+class SesiController {
+  + cekSesiAktif(idPertemuan : int) : SesiAbsensi
+  + bukaSesi(idPertemuan : int, durasiMenit : int, radiusMeter : int) : SesiAbsensi
+  + perbaruiQR(idSesi : int) : String
+  + tutupSesi(idSesi : int) : void
+}
+
+class AbsensiController {
+  + validasiLokasi(lat : double, lng : double) : boolean
+  + validasiQR(token : String) : boolean
+  + validasiFoto(foto : String) : boolean
+  + simpanAbsensi(a : Absensi) : String
+  + getRiwayat(nim : String) : List<Absensi>
+  + getDasbor(idPertemuan : int) : DataDasbor
+  + getDetail(idAbsensi : int) : Absensi
+}
+
+class RekapController {
+  + getRekap(kodeMK : String, periode : String) : RekapPresensi
+}
+
+class RekapPresensi {
+  - jumlahHadir : int
+  - belumHadir : int
+  - persentase : float
+  + hitung() : void
+}
+
+class SinkronisasiService {
+  + ambilDataBelumTersinkron() : List<Absensi>
+  + formatData(data : List<Absensi>) : DataSIAKAD
+  + kirimKeSIAKAD(data : DataSIAKAD) : boolean
+  + catatLog(status : String, keterangan : String) : void
+  + jadwalkanUlang() : void
+}
+
+class LogSinkronisasi {
+  - idLog : int
+  - waktu : DateTime
+  - status : String
+  - keterangan : String
+}
+
+class SIAKAD <<external>> {
+  + terimaData(data : DataSIAKAD) : boolean
+}
+
+AuthController ..> Pengguna : memeriksa >
+SesiController ..> SesiAbsensi : mengelola >
+SesiController ..> QRCode : menghasilkan >
+AbsensiController ..> Absensi : menyimpan >
+AbsensiController ..> SesiAbsensi : memeriksa >
+RekapController ..> RekapPresensi : membuat >
+RekapController ..> Absensi : membaca >
+RekapController ..> SinkronisasiService : <<extend>> memanggil >
+SinkronisasiService ..> LogSinkronisasi : mencatat >
+SinkronisasiService ..> SIAKAD : mengirim >
+@enduml
