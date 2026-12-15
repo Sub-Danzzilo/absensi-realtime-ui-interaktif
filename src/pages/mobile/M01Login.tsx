@@ -90,6 +90,12 @@ export default function M01Login() {
       <p className="mt-8 text-center text-xs text-neutral-600">
         Akun demo: 25091397078 / mahasiswa123
       </p>
+      <Link
+        to="/"
+        className="mt-3 flex min-h-11 items-center justify-center gap-1 rounded-control text-sm font-semibold text-primary-600 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600"
+      >
+        ← Kembali ke pilihan peran
+      </Link>
     </div>
   );
 }
