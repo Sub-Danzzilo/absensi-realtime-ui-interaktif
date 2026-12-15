@@ -15,9 +15,6 @@ export default function Landing() {
           <QrCode size={32} strokeWidth={2} />
         </span>
         <h1 className="text-3xl font-bold text-neutral-900">Absensi Real-Time</h1>
-        <p className="mt-1 max-w-md text-sm text-neutral-600">
-          Demo UI interaktif — data tersimpan di browser, tanpa backend.
-        </p>
       </div>
 
       <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
@@ -60,7 +57,7 @@ export default function Landing() {
         }`}
       >
         <FlaskConical size={16} strokeWidth={2} />
-        {devAktif ? "Mode Dev aktif — klik untuk mematikan" : "Mode Dev (simulasi kegagalan)"}
+        {devAktif ? "Mode Dev: Aktif" : "Mode Dev: Nonaktif"}
       </button>
       {devAktif && (
         <p className="mt-2 max-w-md text-center text-xs text-neutral-600">

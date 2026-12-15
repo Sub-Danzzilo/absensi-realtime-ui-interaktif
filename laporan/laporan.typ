@@ -567,7 +567,7 @@ Prototipe dibangun dengan React, TypeScript, Vite, Tailwind CSS, React Router, d
 
 === Mode Dev dan Simulasi Kegagalan
 
-Untuk mendemokan varian kegagalan tanpa mengubah perangkat atau URL, panel dev dapat dinyalakan lewat tombol *Mode Dev (simulasi kegagalan)* di halaman awal. Saat aktif, tombol panel dev muncul di kanan bawah setiap halaman dan menyediakan sakelar simulasi: posisi di luar radius, izin lokasi, izin kamera, foto valid, QR kedaluwarsa, serta sinkronisasi gagal. Mode dev tetap dapat diaktifkan lewat URL `?dev=1` untuk kompatibilitas, tetapi tombol menjadi cara utama yang lebih praktis. Pengaturan mode dev hanya berlaku pada tab tersebut.
+Untuk mendemokan varian kegagalan tanpa mengubah perangkat atau URL, panel dev dapat dinyalakan lewat tombol *Mode Dev* di halaman awal. Saat aktif, tombol panel dev muncul di kanan bawah setiap halaman dan menyediakan sakelar simulasi: posisi di luar radius, izin lokasi, izin kamera, foto valid, QR kedaluwarsa, serta sinkronisasi gagal. Mode dev tetap dapat diaktifkan lewat URL `?dev=1` untuk kompatibilitas, tetapi tombol menjadi cara utama yang lebih praktis. Pengaturan mode dev hanya berlaku pada tab tersebut.
 
 === Sinkronisasi Lintas Perangkat
 
@@ -619,7 +619,7 @@ Untuk pengembangan selanjutnya disarankan beberapa hal berikut:
   + Buka aplikasi, lalu masuk sebagai dosen (`budi` / `dosen123`).
   + Pilih menu *Sesi Absensi*, pilih mata kuliah dan pertemuan, tentukan durasi dan radius, lalu buka sesi. QR dinamis tampil di layar D-04.
   + Buka tab baru pada peramban yang sama, lalu masuk sebagai mahasiswa (`25091397078` / `mahasiswa123`). Karena login disimpan per tab, sesi dosen dan mahasiswa tidak saling menimpa.
-  + Jalankan alur M-03 sampai M-05. Bila ingin mencoba tanpa kamera/GPS, aktifkan *Mode Dev (simulasi kegagalan)* di halaman awal lalu gunakan sakelar simulasi pada panel dev. Varian kegagalan dapat dipicu lewat sakelar *Posisi di luar radius*, *QR kedaluwarsa*, *Foto valid*, *Izin lokasi*, *Izin kamera*, dan *Sinkronisasi gagal*.
+  + Jalankan alur M-03 sampai M-05. Bila ingin mencoba tanpa kamera/GPS, aktifkan *Mode Dev* di halaman awal lalu gunakan sakelar simulasi pada panel dev. Varian kegagalan dapat dipicu lewat sakelar *Posisi di luar radius*, *QR kedaluwarsa*, *Foto valid*, *Izin lokasi*, *Izin kamera*, dan *Sinkronisasi gagal*.
   + Kembali ke tab dosen untuk melihat absensi masuk pada *Dasbor* dan *Rekapitulasi*, lalu coba *Sinkronisasi ke SIAKAD*.
 
   *C. Mendemokan lintas perangkat (laptop dan ponsel)*

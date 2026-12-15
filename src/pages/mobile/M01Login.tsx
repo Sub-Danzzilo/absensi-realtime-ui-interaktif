@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { ChevronLeft, QrCode, TriangleAlert } from "lucide-react";
+import { QrCode, TriangleAlert } from "lucide-react";
 import Input from "@/components/ui/Input";
 import Button from "@/components/ui/Button";
 import { login, rutePeran } from "@/services/authService";
@@ -39,12 +39,6 @@ export default function M01Login() {
 
   return (
     <div className="relative mx-auto flex min-h-screen w-full max-w-[390px] flex-col justify-center bg-white px-5 py-10">
-      <Link
-        to="/"
-        className="absolute top-3 left-3 inline-flex min-h-11 items-center gap-1 rounded-control px-3 text-sm font-semibold text-neutral-600 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-primary-600"
-      >
-        <ChevronLeft size={20} strokeWidth={2} /> Pilih peran
-      </Link>
       <div className="mb-8 flex flex-col items-center text-center">
         <span className="mb-5 grid h-20 w-20 place-items-center rounded-2xl bg-primary-100 text-primary-600">
           <QrCode size={36} strokeWidth={2} />
