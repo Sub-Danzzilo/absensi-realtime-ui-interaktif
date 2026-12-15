@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FlaskConical, RotateCcw, X } from "lucide-react";
-import { bacaDev, setDev, type DevConfig } from "@/lib/dev";
+import { bacaDev, modeDevAktif, onModeDevBerubah, setDev, setModeDev, type DevConfig } from "@/lib/dev";
 import { resetDataDemo } from "@/lib/storage";
 import { MOCK_HW } from "@/lib/geo";
 import { useCloud } from "@/lib/cloud";
@@ -16,15 +16,19 @@ const OPSI: { kunci: keyof DevConfig; label: string }[] = [
   { kunci: "syncGagal", label: "Sinkronisasi gagal" },
 ];
 
-// Panel dev tersembunyi di URL ?dev=1 (HashRouter: /#/?dev=1).
+// Panel dev bisa dinyalakan lewat tombol "Mode Dev" di halaman awal, atau lewat URL ?dev=1.
 export default function DevPanel() {
   const location = useLocation();
   const [buka, setBuka] = useState(false);
-  const dariUrl = new URLSearchParams(location.search).get("dev") === "1";
-  if (dariUrl) sessionStorage.setItem("absensi_devmode", "1");
-  const aktif = dariUrl || sessionStorage.getItem("absensi_devmode") === "1";
+  const [aktif, setAktif] = useState(() => modeDevAktif());
   const [dev, setDevState] = useState<DevConfig>(() => bacaDev());
   const cloud = useCloud();
+
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get("dev") === "1") setModeDev(true);
+  }, [location.search]);
+
+  useEffect(() => onModeDevBerubah(() => setAktif(modeDevAktif())), []);
 
   if (!aktif) return null;
 
@@ -66,6 +70,16 @@ export default function DevPanel() {
             className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-control border border-neutral-300 text-sm font-semibold text-neutral-900 hover:bg-neutral-100"
           >
             <RotateCcw size={16} strokeWidth={2} /> Reset data demo
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setModeDev(false);
+              setBuka(false);
+            }}
+            className="mt-2 flex min-h-11 w-full items-center justify-center rounded-control text-sm font-semibold text-neutral-600 hover:bg-neutral-100"
+          >
+            Matikan mode dev
           </button>
         </div>
       )}

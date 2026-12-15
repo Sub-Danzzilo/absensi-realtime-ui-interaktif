@@ -1,7 +1,13 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { GraduationCap, Presentation, QrCode, ShieldCheck, Camera } from "lucide-react";
+import { GraduationCap, Presentation, QrCode, ShieldCheck, Camera, FlaskConical } from "lucide-react";
+import { modeDevAktif, onModeDevBerubah, setModeDev } from "@/lib/dev";
 
 export default function Landing() {
+  const [devAktif, setDevAktif] = useState(() => modeDevAktif());
+
+  useEffect(() => onModeDevBerubah(() => setDevAktif(modeDevAktif())), []);
+
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-app-bg px-4 py-10">
       <div className="mb-8 flex flex-col items-center text-center">
@@ -44,9 +50,23 @@ export default function Landing() {
         <span className="flex items-center gap-1.5"><QrCode size={14} strokeWidth={2} /> QR dinamis</span>
         <span className="flex items-center gap-1.5"><Camera size={14} strokeWidth={2} /> Live photo</span>
       </div>
-      <p className="mt-4 max-w-md text-center text-xs text-neutral-600">
-        Panel dev: tambahkan <code className="rounded bg-neutral-100 px-1">?dev=1</code> di URL untuk simulasi izin, lokasi, QR, foto, dan sinkronisasi.
-      </p>
+
+      <button
+        type="button"
+        onClick={() => setModeDev(!devAktif)}
+        aria-pressed={devAktif}
+        className={`mt-6 inline-flex min-h-11 items-center gap-2 rounded-control border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 ${
+          devAktif ? "border-primary-600 bg-primary-100 text-primary-600" : "border-neutral-300 bg-white text-neutral-600 hover:bg-neutral-100"
+        }`}
+      >
+        <FlaskConical size={16} strokeWidth={2} />
+        {devAktif ? "Mode Dev aktif — klik untuk mematikan" : "Mode Dev (simulasi kegagalan)"}
+      </button>
+      {devAktif && (
+        <p className="mt-2 max-w-md text-center text-xs text-neutral-600">
+          Panel dev muncul di kanan bawah setiap halaman. Semua perubahan hanya berlaku di tab ini.
+        </p>
+      )}
     </div>
   );
 }
