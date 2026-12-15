@@ -95,9 +95,13 @@ export default function D01Login() {
             {memuat ? "Memproses..." : "Masuk"}
           </Button>
 
-          <p className="mt-5 text-center text-xs text-neutral-600">
-            Akun demo: budi / dosen123 · <Link to="/" className="text-primary-600 hover:underline">Kembali ke halaman awal</Link>
-          </p>
+          <p className="mt-5 text-center text-xs text-neutral-600">Akun demo: budi / dosen123</p>
+          <Link
+            to="/"
+            className="mt-4 flex min-h-11 items-center justify-center gap-1 rounded-control text-sm font-semibold text-primary-600 hover:underline focus-visible:outline-2 focus-visible:outline-primary-600"
+          >
+            ← Kembali ke pilihan peran
+          </Link>
         </form>
       </div>
     </div>
