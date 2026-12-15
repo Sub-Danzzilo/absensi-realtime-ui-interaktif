@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+/* Token dari docs/design-brief.md bagian 5. Jangan hardcode warna di komponen, pakai kelas turunan token ini. */
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --color-primary-600: #2d4fd0;
+  --color-primary-500: #4668e8;
+  --color-primary-100: #e6ebfc;
+  --color-accent-600: #7c3aed;
+  --color-accent-100: #efe7fd;
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-neutral-900: #1f2937;
+  --color-neutral-600: #4b5563;
+  --color-neutral-300: #d1d5db;
+  --color-neutral-100: #f3f4f6;
+  --color-app-bg: #f1f3f6;
+  --radius-card: 16px;
+  --radius-control: 12px;
+}
+html { color-scheme: light; }
+body { @apply bg-app-bg text-neutral-900 font-sans; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }

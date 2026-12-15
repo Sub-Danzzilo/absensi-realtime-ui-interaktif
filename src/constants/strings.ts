@@ -1,0 +1,26 @@
+// Copywriting WAJIB persis seperti ini (sama dengan activity diagram). Jangan diparafrase.
+export const S = {
+  errInputKosong: "Data wajib diisi",
+  errKredensial: "Username atau password salah",
+  sesiBelumDibuka: "Sesi belum dibuka",
+  sesiSudahDibuka: "Sesi absensi sudah dibuka",
+  lokasiLuar: "Lokasi di luar area",
+  qrTidakValid: "QR Code tidak valid",
+  fotoTidakValid: "Foto tidak valid",
+  absensiBerhasil: "Absensi berhasil",
+  kosongRiwayat: "Belum ada riwayat kehadiran",
+  kosongDasbor: "Belum ada data kehadiran",
+  syncProses: "Menyinkronkan data ke SIAKAD...",
+  syncBerhasil: "Sinkronisasi berhasil",
+  syncGagal: "Sinkronisasi gagal, akan dijadwalkan ulang",
+  // Pesan status tambahan (bukan bagian activity diagram)
+  sesiBerakhir: "Sesi absensi berakhir",
+  sesiDibuka: "Sesi absensi dibuka",
+  sesiDitutup: "Sesi absensi ditutup",
+  sesiAktif: "Sesi Aktif",
+  sesiDibukaBadge: "Sesi Dibuka",
+  sedangMemeriksa: "Memeriksa foto...",
+  mencariQR: "Mencari QR Code...",
+  qrTerdeteksi: "QR terdeteksi",
+  mengambilGPS: "Mengambil koordinat GPS...",
+} as const;
