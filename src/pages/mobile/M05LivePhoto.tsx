@@ -21,15 +21,23 @@ export default function M05LivePhoto() {
   const [fase, setFase] = useState<Fase>("ambil");
   const [foto, setFoto] = useState<string | null>(null);
   const [kameraDepan, setKameraDepan] = useState(true);
+  const [galatKamera, setGalatKamera] = useState("");
+  const [kameraSiap, setKameraSiap] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
-  // Kamera asli (VITE_MOCK_HW=false) saat fase ambil foto.
+  // Kamera asli saat fase ambil foto (kecuali VITE_MOCK_HW=true).
   useEffect(() => {
     if (MOCK_HW || fase !== "ambil") return;
     let batal = false;
+    setGalatKamera("");
+    setKameraSiap(false);
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setGalatKamera("Browser tidak mendukung kamera. Gunakan HTTPS atau localhost.");
+      return;
+    }
     navigator.mediaDevices
-      ?.getUserMedia({ video: { facingMode: kameraDepan ? "user" : "environment" } })
+      .getUserMedia({ video: { facingMode: kameraDepan ? "user" : "environment" }, audio: false })
       .then((stream) => {
         if (batal) {
           stream.getTracks().forEach((t) => t.stop());
@@ -38,10 +46,13 @@ export default function M05LivePhoto() {
         streamRef.current = stream;
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
-          void videoRef.current.play();
+          void videoRef.current.play().catch(() => undefined);
         }
+        setKameraSiap(true);
       })
-      .catch(() => undefined);
+      .catch(() => {
+        if (!batal) setGalatKamera("Kamera tidak dapat diakses. Periksa izin kamera di browser.");
+      });
     return () => {
       batal = true;
       streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -50,16 +61,23 @@ export default function M05LivePhoto() {
   }, [fase, kameraDepan]);
 
   const ambilFoto = () => {
-    if (!MOCK_HW && videoRef.current && videoRef.current.videoWidth) {
-      const v = videoRef.current;
-      const canvas = document.createElement("canvas");
-      canvas.width = v.videoWidth;
-      canvas.height = v.videoHeight;
-      canvas.getContext("2d")?.drawImage(v, 0, 0, canvas.width, canvas.height);
-      setFoto(canvas.toDataURL("image/jpeg", 0.8));
-    } else {
+    if (MOCK_HW) {
       setFoto("placeholder");
+      setFase("tinjau");
+      return;
     }
+    const v = videoRef.current;
+    if (!v || !v.videoWidth) {
+      setGalatKamera("Kamera belum siap. Tunggu sebentar lalu coba lagi.");
+      return;
+    }
+    // Perkecil foto (maks 480 px) agar ringan dikirim ke dasbor dosen lewat sinkron cloud.
+    const skala = Math.min(1, 480 / Math.max(v.videoWidth, v.videoHeight));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(v.videoWidth * skala);
+    canvas.height = Math.round(v.videoHeight * skala);
+    canvas.getContext("2d")?.drawImage(v, 0, 0, canvas.width, canvas.height);
+    setFoto(canvas.toDataURL("image/jpeg", 0.6));
     setFase("tinjau");
   };
 
@@ -124,21 +142,30 @@ export default function M05LivePhoto() {
         {fase === "ambil" ? (
           <>
             <div className="relative mt-5 h-[320px] w-[240px] overflow-hidden rounded-2xl bg-neutral-600">
-              {!MOCK_HW && <video ref={videoRef} muted playsInline className="absolute inset-0 h-full w-full object-cover" />}
+              {!MOCK_HW && (
+                <video ref={videoRef} muted playsInline className="absolute inset-0 h-full w-full -scale-x-100 object-cover" />
+              )}
               <span aria-hidden="true" className="absolute inset-5 rounded-[50%] border-2 border-white" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-neutral-600">
-                  <User size={30} strokeWidth={2} />
-                </span>
-                <span className="text-xs text-white">Pratinjau kamera depan</span>
-              </div>
+              {MOCK_HW && (
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+                  <span className="grid h-16 w-16 place-items-center rounded-full bg-white text-neutral-600">
+                    <User size={30} strokeWidth={2} />
+                  </span>
+                  <span className="text-xs text-white">Pratinjau kamera tiruan</span>
+                </div>
+              )}
             </div>
-            <p className="mt-4 text-center text-xs text-white/80">Posisikan wajah di dalam panduan oval.</p>
+            {galatKamera ? (
+              <p role="alert" className="mt-3 max-w-[280px] text-center text-xs text-danger">{galatKamera}</p>
+            ) : (
+              <p className="mt-4 text-center text-xs text-white/80">Posisikan wajah di dalam panduan oval.</p>
+            )}
 
             <button
               type="button"
               onClick={ambilFoto}
-              className="mt-6 flex flex-col items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              disabled={!MOCK_HW && !kameraSiap}
+              className="mt-6 flex flex-col items-center gap-2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:opacity-50"
               aria-label="Ambil Foto"
             >
               <span className="grid h-[72px] w-[72px] place-items-center rounded-full border-4 border-white bg-primary-600 text-white">
@@ -147,9 +174,11 @@ export default function M05LivePhoto() {
               <span className="text-xs font-semibold text-white">Ambil Foto</span>
             </button>
 
-            <div className="mt-5 w-full">
-              <Button variant="secondary" penuh onClick={() => setKameraDepan((v) => !v)}>Balik kamera</Button>
-            </div>
+            {!MOCK_HW && (
+              <div className="mt-5 w-full">
+                <Button variant="secondary" penuh onClick={() => setKameraDepan((v) => !v)}>Balik kamera</Button>
+              </div>
+            )}
           </>
         ) : (
           <>

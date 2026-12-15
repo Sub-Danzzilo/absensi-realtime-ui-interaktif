@@ -6,6 +6,7 @@ import { LOKASI_KELAS, PERTEMUAN_HARI_INI, namaMKPanjang } from "@/data/seed";
 import { S } from "@/constants/strings";
 import { MOCK_HW, getPosisi } from "@/lib/geo";
 import { bacaDev, setDev, type DevConfig } from "@/lib/dev";
+import { useCloud } from "@/lib/cloud";
 import { useDataBerubah } from "@/lib/useDataBerubah";
 import { cekSesiAktif } from "@/services/sesiService";
 import { validasiLokasi } from "@/services/absensiService";
@@ -27,11 +28,19 @@ export default function M03CekSesi() {
   const [izinAsli, setIzinAsli] = useState({ lokasi: false, kamera: false });
   const [statusLokasi, setStatusLokasi] = useState<StatusLokasi>("idle");
 
-  const izinLokasi = MOCK_HW ? dev.izinLokasi : izinAsli.lokasi;
-  const izinKamera = MOCK_HW ? dev.izinKamera : izinAsli.kamera;
+  // Mode asli: izin browser harus diberikan; panel dev bisa memaksa izin mati.
+  const izinLokasi = MOCK_HW ? dev.izinLokasi : dev.izinLokasi && izinAsli.lokasi;
+  const izinKamera = MOCK_HW ? dev.izinKamera : dev.izinKamera && izinAsli.kamera;
 
   const muatSesi = useCallback(async () => {
-    const s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
+    let s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
+    // Saat sinkron cloud belum tersambung, beri waktu state sesi dari perangkat lain tiba.
+    if (!s && useCloud.getState().status !== "terhubung") {
+      for (let i = 0; i < 3 && !s; i++) {
+        await new Promise((r) => setTimeout(r, 700));
+        s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
+      }
+    }
     setSesi(s);
     setSiap(true);
     if (!s) navigate("/m/absen/status/sesi-belum-dibuka", { replace: true });
@@ -86,6 +95,10 @@ export default function M03CekSesi() {
       setIzinAsli((p) => ({ ...p, lokasi: false }));
       return;
     }
+    if (!dev.izinLokasi) {
+      setDev({ izinLokasi: true });
+      setDevState(bacaDev());
+    }
     navigator.geolocation?.getCurrentPosition(
       () => setIzinAsli((p) => ({ ...p, lokasi: true })),
       () => setIzinAsli((p) => ({ ...p, lokasi: false })),
@@ -101,6 +114,10 @@ export default function M03CekSesi() {
     if (!v) {
       setIzinAsli((p) => ({ ...p, kamera: false }));
       return;
+    }
+    if (!dev.izinKamera) {
+      setDev({ izinKamera: true });
+      setDevState(bacaDev());
     }
     navigator.mediaDevices
       ?.getUserMedia({ video: true })

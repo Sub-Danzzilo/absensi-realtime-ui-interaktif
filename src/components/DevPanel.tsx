@@ -4,6 +4,7 @@ import { FlaskConical, RotateCcw, X } from "lucide-react";
 import { bacaDev, setDev, type DevConfig } from "@/lib/dev";
 import { resetDataDemo } from "@/lib/storage";
 import { MOCK_HW } from "@/lib/geo";
+import { useCloud } from "@/lib/cloud";
 import Toggle from "@/components/ui/Toggle";
 
 const OPSI: { kunci: keyof DevConfig; label: string }[] = [
@@ -23,6 +24,7 @@ export default function DevPanel() {
   if (dariUrl) sessionStorage.setItem("absensi_devmode", "1");
   const aktif = dariUrl || sessionStorage.getItem("absensi_devmode") === "1";
   const [dev, setDevState] = useState<DevConfig>(() => bacaDev());
+  const cloud = useCloud();
 
   if (!aktif) return null;
 
@@ -41,8 +43,11 @@ export default function DevPanel() {
               <X size={18} strokeWidth={2} />
             </button>
           </div>
+          <p className="mb-1 text-xs text-neutral-600">
+            {MOCK_HW ? "Perangkat tiruan aktif. Ubah kondisi untuk mencoba semua varian." : "Perangkat asli aktif. Nyalakan toggle untuk memaksa kondisi gagal."}
+          </p>
           <p className="mb-3 text-xs text-neutral-600">
-            {MOCK_HW ? "Perangkat tiruan aktif. Ubah kondisi untuk mencoba semua varian." : "Perangkat asli aktif; panel ini hanya untuk flag simulasi."}
+            Sinkron cloud: <b className={cloud.status === "terhubung" ? "text-success" : "text-warning"}>{cloud.status}</b> · room <b>{cloud.room}</b>
           </p>
           <div className="flex flex-col gap-3">
             {OPSI.map((o) => (

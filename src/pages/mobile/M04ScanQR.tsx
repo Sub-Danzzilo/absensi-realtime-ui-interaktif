@@ -6,6 +6,7 @@ import { PERTEMUAN_HARI_INI } from "@/data/seed";
 import { S } from "@/constants/strings";
 import { MOCK_HW } from "@/lib/geo";
 import { bacaDev } from "@/lib/dev";
+import { useDataBerubah } from "@/lib/useDataBerubah";
 import { cekSesiAktif, getQR } from "@/services/sesiService";
 import { validasiQR } from "@/services/absensiService";
 import { useAbsensi } from "@/store/absensiStore";
@@ -18,7 +19,8 @@ export default function M04ScanQR() {
   const setAlur = useAbsensi((s) => s.setAlur);
   const [terdeteksi, setTerdeteksi] = useState(false);
   const [lampu, setLampu] = useState(false);
-  const izinKamera = bacaDev().izinKamera;
+  const [izinKamera, setIzinKamera] = useState(() => bacaDev().izinKamera);
+  useDataBerubah(() => setIzinKamera(bacaDev().izinKamera));
 
   const periksaToken = useCallback(
     async (token: string, idSesi: number) => {

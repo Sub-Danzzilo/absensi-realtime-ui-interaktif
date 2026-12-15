@@ -2,6 +2,7 @@ import type { SesiAbsensi, TokenQR } from "@/types";
 import { S } from "@/constants/strings";
 import { buatToken, QR_INTERVAL_DETIK } from "@/lib/qr";
 import { baca, tulis, hapus } from "@/lib/storage";
+import { publikasiSesi } from "@/lib/cloud";
 
 const K_SESI = "sesi";
 const K_QR = "qr";
@@ -55,6 +56,7 @@ export async function perbaruiQR(idSesi: number): Promise<string> {
     kedaluwarsaPada: sekarang + QR_INTERVAL_DETIK * 1000,
   };
   tulis(K_QR, qr);
+  publikasiSesi();
   return qr.token;
 }
 
@@ -65,4 +67,5 @@ export async function tutupSesi(idSesi: number): Promise<void> {
     tulis(K_SESI, { ...sesi, status: "ditutup" } satisfies SesiAbsensi);
   }
   hapus(K_QR);
+  publikasiSesi();
 }

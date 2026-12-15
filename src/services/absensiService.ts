@@ -9,6 +9,7 @@ import { isValid } from "@/lib/qr";
 import { baca, tulis } from "@/lib/storage";
 import { bacaDev } from "@/lib/dev";
 import { formatTanggalISO } from "@/lib/format";
+import { publikasiAbsensi } from "@/lib/cloud";
 import { getQR, getSesiTerkini } from "./sesiService";
 
 const K_ABSENSI = "absensi";
@@ -38,13 +39,8 @@ export async function validasiQR(token: string): Promise<boolean> {
 
 export async function validasiFoto(fotoDataUrl: string): Promise<boolean> {
   if (!fotoDataUrl) return false;
-  if (MOCK_HW) {
-    await new Promise((r) => setTimeout(r, 1100));
-    return bacaDev().fotoValid;
-  }
-  if (bacaDev().fotoValid === false) return false;
-  await new Promise((r) => setTimeout(r, 600));
-  return true;
+  await new Promise((r) => setTimeout(r, MOCK_HW ? 1100 : 600));
+  return bacaDev().fotoValid;
 }
 
 export async function simpanAbsensi(a: Omit<Absensi, "idAbsensi">): Promise<HasilAbsensi> {
@@ -53,7 +49,8 @@ export async function simpanAbsensi(a: Omit<Absensi, "idAbsensi">): Promise<Hasi
   if (a.idSesi !== sesi.idSesi) throw new Error(S.sesiBelumDibuka);
 
   const daftar = bacaSemua();
-  const idAbsensi = daftar.reduce((maks, x) => Math.max(maks, x.idAbsensi), RIWAYAT_SEED.length) + 1;
+  // ID berbasis waktu agar unik lintas perangkat (HP mahasiswa mengirim ke dasbor dosen).
+  const idAbsensi = daftar.reduce((maks, x) => Math.max(maks, x.idAbsensi + 1), Date.now());
   const terlambat = a.waktu > sesi.waktuBuka + TERLAMBAT_MENIT * 60_000;
   const pertemuanKe = sesi.idPertemuan;
   const kodeMK = PERTEMUAN_HARI_INI.kodeMK;
@@ -66,6 +63,7 @@ export async function simpanAbsensi(a: Omit<Absensi, "idAbsensi">): Promise<Hasi
     ruang: LOKASI_KELAS.nama,
   };
   tulis(K_ABSENSI, [...daftar, baru]);
+  publikasiAbsensi(baru);
   return "berhasil";
 }
 

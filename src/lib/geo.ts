@@ -9,15 +9,15 @@ export function jarakMeter(a: { lat: number; lng: number }, b: { lat: number; ln
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
-// true (default) = GPS & kamera disimulasikan; false = pakai perangkat asli.
-export const MOCK_HW = import.meta.env.VITE_MOCK_HW !== "false";
+// Default: perangkat asli (GPS + kamera). Set VITE_MOCK_HW=true untuk simulasi penuh tanpa izin perangkat.
+export const MOCK_HW = import.meta.env.VITE_MOCK_HW === "true";
 
 export interface Posisi { lat: number; lng: number }
 
 export async function getPosisi(): Promise<Posisi> {
-  if (MOCK_HW) {
-    const dev = bacaDev();
-    // Di luar radius: geser ~280 m ke utara; di dalam: ~5 m dari titik kelas.
+  const dev = bacaDev();
+  // Mode mock, atau dipaksa di luar radius lewat panel dev.
+  if (MOCK_HW || dev.posisiLuar) {
     const geser = dev.posisiLuar ? 0.0025 : 0.00005;
     await new Promise((r) => setTimeout(r, 700));
     return { lat: LOKASI_KELAS.lat + geser, lng: LOKASI_KELAS.lng };
@@ -30,7 +30,7 @@ export async function getPosisi(): Promise<Posisi> {
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
       () => reject(new Error(S.lokasiLuar)),
-      { enableHighAccuracy: true, timeout: 10000 },
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 },
     );
   });
 }
