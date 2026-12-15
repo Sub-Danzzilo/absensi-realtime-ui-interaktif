@@ -1,5 +1,7 @@
 # Absensi Real-Time — UI Interaktif (ADPL Kelompok 4)
 
+Demo online (GitHub Pages): https://sub-danzzilo.github.io/absensi-realtime-ui-interaktif/
+
 Aplikasi web interaktif **Sistem Absensi Real-Time** untuk demo proyek ADPL (D4 Manajemen Informatika, UNESA).
 Semua data disimpan di browser (`localStorage`) — **tanpa backend**. Sinkronisasi antar tab memakai `BroadcastChannel`.
 
