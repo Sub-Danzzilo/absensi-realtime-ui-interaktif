@@ -8,6 +8,8 @@ export interface Pertemuan { idPertemuan: number; kodeMK: string; pertemuanKe: n
 export interface SesiAbsensi {
   idSesi: number; idPertemuan: number; durasiMenit: number; radiusMeter: number;
   waktuBuka: number; waktuTutup: number; status: "aktif" | "ditutup";
+  // Pusat area absensi (posisi perangkat dosen saat membuka sesi). Opsional untuk data lama.
+  latitude?: number; longitude?: number;
 }
 export interface QRCodeToken { token: string; dibuatPada: number; kedaluwarsaPada: number }
 export interface TokenQR extends QRCodeToken { idSesi: number }

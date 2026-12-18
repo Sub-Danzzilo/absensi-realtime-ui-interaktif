@@ -27,7 +27,11 @@ const bacaSemua = (): Absensi[] => baca<Absensi[]>(K_ABSENSI, []);
 export async function validasiLokasi(lat: number, lng: number): Promise<boolean> {
   const sesi = await sesiAktifSekarang();
   if (!sesi) throw new Error(S.sesiBelumDibuka);
-  return jarakMeter({ lat, lng }, LOKASI_KELAS) <= sesi.radiusMeter;
+  const pusat = {
+    lat: sesi.latitude ?? LOKASI_KELAS.lat,
+    lng: sesi.longitude ?? LOKASI_KELAS.lng,
+  };
+  return jarakMeter({ lat, lng }, pusat) <= sesi.radiusMeter;
 }
 
 export async function validasiQR(token: string): Promise<boolean> {

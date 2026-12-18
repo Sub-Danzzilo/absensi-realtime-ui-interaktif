@@ -5,6 +5,7 @@ import { MATA_KULIAH, PERTEMUAN_HARI_INI } from "@/data/seed";
 import { DEFAULT_DURASI_MENIT, DEFAULT_RADIUS_METER, JUMLAH_PERTEMUAN, MAX_RADIUS_METER, MIN_RADIUS_METER } from "@/constants/config";
 import { S } from "@/constants/strings";
 import { bukaSesi, cekSesiAktif } from "@/services/sesiService";
+import { ambilPusatLokasi } from "@/lib/geo";
 import { useDataBerubah } from "@/lib/useDataBerubah";
 import PageHeader from "@/components/layout/PageHeader";
 import Button from "@/components/ui/Button";
@@ -43,7 +44,8 @@ export default function D03BukaSesi() {
     }
     setMemuat(true);
     try {
-      await bukaSesi(pertemuanKe, menit, radius);
+      const pusat = await ambilPusatLokasi();
+      await bukaSesi(pertemuanKe, menit, radius, pusat);
       tampilkanToast(S.sesiDibuka, "success");
       navigate("/d/sesi/aktif");
     } catch (err) {

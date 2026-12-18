@@ -99,9 +99,16 @@ export default function M03CekSesi() {
       setDev({ izinLokasi: true });
       setDevState(bacaDev());
     }
-    navigator.geolocation?.getCurrentPosition(
+    if (!navigator.geolocation) {
+      setIzinAsli((p) => ({ ...p, lokasi: false }));
+      return;
+    }
+    // Toggle langsung aktif agar responsif; kembalikan jika izin ditolak.
+    setIzinAsli((p) => ({ ...p, lokasi: true }));
+    navigator.geolocation.getCurrentPosition(
       () => setIzinAsli((p) => ({ ...p, lokasi: true })),
       () => setIzinAsli((p) => ({ ...p, lokasi: false })),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 },
     );
   };
 
@@ -119,8 +126,14 @@ export default function M03CekSesi() {
       setDev({ izinKamera: true });
       setDevState(bacaDev());
     }
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setIzinAsli((p) => ({ ...p, kamera: false }));
+      return;
+    }
+    // Toggle langsung aktif agar responsif; kembalikan jika izin ditolak.
+    setIzinAsli((p) => ({ ...p, kamera: true }));
     navigator.mediaDevices
-      ?.getUserMedia({ video: true })
+      .getUserMedia({ video: true })
       .then((stream) => {
         stream.getTracks().forEach((t) => t.stop());
         setIzinAsli((p) => ({ ...p, kamera: true }));
@@ -130,6 +143,10 @@ export default function M03CekSesi() {
 
   const izinLengkap = izinLokasi && izinKamera;
   const lanjutAktif = izinLengkap && statusLokasi === "valid" && Boolean(sesi);
+  const pusatLokasi = {
+    lat: sesi?.latitude ?? LOKASI_KELAS.lat,
+    lng: sesi?.longitude ?? LOKASI_KELAS.lng,
+  };
 
   let teksFooter = "Lokasi valid. Anda dapat melanjutkan.";
   if (!izinLengkap) teksFooter = "Izinkan Lokasi dan Kamera terlebih dahulu.";
@@ -192,7 +209,7 @@ export default function M03CekSesi() {
             status={statusLokasi === "valid" ? "valid" : "belum"}
             caption={
               statusLokasi === "valid"
-                ? `Peta ilustrasi · Posisi di dalam area kelas (${Math.round(LOKASI_KELAS.lat * 1000) / 1000}, ${LOKASI_KELAS.lng})`
+                ? `Peta ilustrasi · Posisi di dalam area kelas (${Math.round(pusatLokasi.lat * 1000) / 1000}, ${Math.round(pusatLokasi.lng * 1000) / 1000})`
                 : "Peta ilustrasi · Lokasi belum diperiksa"
             }
           />

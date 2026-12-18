@@ -3,6 +3,7 @@ import { S } from "@/constants/strings";
 import { buatToken, QR_INTERVAL_DETIK } from "@/lib/qr";
 import { baca, tulis, hapus } from "@/lib/storage";
 import { publikasiSesi } from "@/lib/cloud";
+import { LOKASI_KELAS } from "@/data/seed";
 
 const K_SESI = "sesi";
 const K_QR = "qr";
@@ -26,7 +27,12 @@ export async function cekSesiAktif(idPertemuan: number): Promise<SesiAbsensi | n
   return sesi;
 }
 
-export async function bukaSesi(idPertemuan: number, durasiMenit: number, radiusMeter: number): Promise<SesiAbsensi> {
+export async function bukaSesi(
+  idPertemuan: number,
+  durasiMenit: number,
+  radiusMeter: number,
+  pusat?: { lat: number; lng: number },
+): Promise<SesiAbsensi> {
   const aktif = await cekSesiAktif(idPertemuan);
   if (aktif) throw new Error(S.sesiSudahDibuka);
   if (!Number.isFinite(durasiMenit) || durasiMenit <= 0) throw new Error(S.errInputKosong);
@@ -39,6 +45,8 @@ export async function bukaSesi(idPertemuan: number, durasiMenit: number, radiusM
     waktuBuka: sekarang,
     waktuTutup: sekarang + durasiMenit * 60_000,
     status: "aktif",
+    latitude: pusat?.lat ?? LOKASI_KELAS.lat,
+    longitude: pusat?.lng ?? LOKASI_KELAS.lng,
   };
   tulis(K_SESI, sesi);
   await perbaruiQR(sesi.idSesi);
