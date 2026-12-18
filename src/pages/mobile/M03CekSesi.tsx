@@ -34,12 +34,10 @@ export default function M03CekSesi() {
 
   const muatSesi = useCallback(async () => {
     let s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
-    // Saat sinkron cloud belum tersambung, beri waktu state sesi dari perangkat lain tiba.
-    if (!s && useCloud.getState().status !== "terhubung") {
-      for (let i = 0; i < 3 && !s; i++) {
-        await new Promise((r) => setTimeout(r, 700));
-        s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
-      }
+    // Tunggu sesi dari perangkat dosen lewat cloud (retained message) sebelum menyimpulkan belum dibuka.
+    for (let i = 0; i < 10 && !s && useCloud.getState().status !== "terputus"; i++) {
+      await new Promise((r) => setTimeout(r, 500));
+      s = await cekSesiAktif(PERTEMUAN_HARI_INI.idPertemuan);
     }
     setSesi(s);
     setSiap(true);
